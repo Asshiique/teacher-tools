@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marks Register &amp; Grade Calculator — Teacher Tools</title>
+<meta name="theme-color" content="#1d6f5c"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>🧮 Marks Register &amp; Grades</h1><p><a href="index.html">← All Teacher Tools</a></p></header>
+<main>
+  <div class="card no-print">
+    <h2>Step 1 — Subjects</h2>
+    <p class="hint">Write subjects like this: <b>English:20, Maths:20, Science:20</b>
+    (subject name : maximum marks). Then paste student names, one in each line.</p>
+    <label>Subjects and maximum marks
+      <input id="subjects" value="English:20, Maths:20, Science:20, Social Science:20, IT:20">
+    </label>
+    <div class="row">
+      <label>Class <input id="className" placeholder="Example: VII"></label>
+      <label>Exam <input id="exam" placeholder="Example: Second Term"></label>
+      <label>Pass mark % <input id="passPct" type="number" value="35" min="0" max="100"></label>
+    </div>
+    <label>Student names (one in each line)
+      <textarea id="names" rows="5" placeholder="Amina&#10;Rahul&#10;Sneha"></textarea>
+    </label>
+    <button class="primary big" id="build">Make marks table</button>
+    <button id="sample">See a sample</button>
+  </div>
+
+  <div class="card">
+    <h2 class="no-print">Step 2 — Type marks</h2>
+    <p class="hint no-print">Total, percentage, grade, rank and result come automatically.</p>
+    <div id="summary" class="hint"></div>
+    <div class="table-wrap"><table id="table"></table></div>
+    <button class="primary big no-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+  </div>
+</main>
+<footer>Free and open source · <a href="index.html">Teacher Tools</a></footer>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+let subjects=[],students=[];
+function grade(p){return p>=90?"A+":p>=80?"A":p>=70?"B+":p>=60?"B":p>=50?"C+":p>=40?"C":p>=35?"D+":"D";}
+function build(){
+  subjects=$("#subjects").value.split(",").map(x=>{const[n,m]=x.split(":");return{name:(n||"Subject").trim(),max:Number(m)||100};}).filter(s=>s.name);
+  const names=$("#names").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  students=names.map(name=>({name,marks:subjects.map(()=> "")}));
+  render();
+}
+function render(){
+  const t=$("#table");
+  if(!students.length){t.innerHTML="";$("#summary").textContent="";return;}
+  const maxTotal=subjects.reduce((a,s)=>a+s.max,0);
+  const rows=students.map(st=>{
+    const total=st.marks.reduce((a,m)=>a+(Number(m)||0),0);
+    const pct=maxTotal?total/maxTotal*100:0;
+    return{...st,total,pct};
+  });
+  const ranked=[...rows].sort((a,b)=>b.total-a.total);
+  rows.forEach(r=>r.rank=ranked.findIndex(x=>x.total===r.total)+1);
+  const passPct=Number($("#passPct").value)||35;
+  let html=`<tr><th colspan="${subjects.length+6}">${$("#className").value?"Class "+$("#className").value+" — ":""}${$("#exam").value||"Marks Register"}</th></tr>`;
+  html+="<tr><th>No.</th><th style='text-align:left'>Name</th>"+subjects.map(s=>`<th>${s.name}<br>(${s.max})</th>`).join("")+
+        `<th>Total<br>(${maxTotal})</th><th>%</th><th>Grade</th><th>Rank</th><th>Result</th></tr>`;
+  rows.forEach((r,i)=>{
+    html+=`<tr><td>${i+1}</td><td style="text-align:left">${r.name}</td>`+
+      subjects.map((s,j)=>`<td><input type="number" min="0" max="${s.max}" value="${r.marks[j]}" data-i="${i}" data-j="${j}" inputmode="numeric"></td>`).join("")+
+      `<td><b>${r.total}</b></td><td>${r.pct.toFixed(1)}</td><td>${grade(r.pct)}</td><td>${r.rank}</td>`+
+      `<td>${r.pct>=passPct?"✅ Pass":"❌ Fail"}</td></tr>`;
+  });
+  t.innerHTML=html;
+  t.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",()=>{
+    students[Number(inp.dataset.i)].marks[Number(inp.dataset.j)]=inp.value;
+    const pos=inp.selectionStart; render();
+    const again=t.querySelector(`input[data-i="${inp.dataset.i}"][data-j="${inp.dataset.j}"]`);
+    if(again){again.focus();try{again.setSelectionRange(pos,pos);}catch(e){}}
+  }));
+  const avg=rows.reduce((a,r)=>a+r.pct,0)/rows.length;
+  const passed=rows.filter(r=>r.pct>=passPct).length;
+  $("#summary").textContent=`Students: ${rows.length} · Class average: ${avg.toFixed(1)}% · Passed: ${passed}/${rows.length} · Topper: ${ranked[0].name} (${ranked[0].total}/${maxTotal})`;
+}
+$("#build").addEventListener("click",build);
+$("#sample").addEventListener("click",()=>{
+  $("#className").value="VII";$("#exam").value="Second Term Examination";
+  $("#names").value="Amina\nRahul\nSneha\nArjun\nFathima";
+  build();
+  const demo=[[18,17,19,16,20],[15,18,14,17,16],[19,19,18,19,18],[10,12,11,13,12],[16,15,17,15,17]];
+  students.forEach((s,i)=>s.marks=demo[i].map(String));render();
+});
+</script>
+</body>
+</html>

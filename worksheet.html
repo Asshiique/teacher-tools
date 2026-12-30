@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Worksheet Maker — Teacher Tools</title>
+<meta name="theme-color" content="#1d6f5c"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>✏️ Worksheet Maker</h1><p><a href="index.html">← All Teacher Tools</a></p></header>
+<main>
+  <div class="card no-print">
+    <h2>Step 1 — Paste your questions</h2>
+    <p class="hint">Number questions like 1. 2. 3. Write answers like <b>Ans: …</b> —
+    they will go to the teacher answer key, students will not see them.</p>
+    <div class="row">
+      <label>School <input id="school" placeholder="School name"></label>
+      <label>Class <input id="className" placeholder="Example: V"></label>
+      <label>Subject <input id="subject" placeholder="Example: English"></label>
+    </div>
+    <label>Worksheet title <input id="title" placeholder="Example: Chapter 3 — Practice Worksheet"></label>
+    <label>Questions
+      <textarea id="questions" rows="10" placeholder="1. Write the meaning of 'brave'.&#10;Ans: Not afraid&#10;2. Fill in the blank: The sun rises in the _____.&#10;Ans: East"></textarea>
+    </label>
+    <label>Answer lines after each question
+      <select id="lines"><option value="0">No lines</option><option value="1">1 line</option><option value="2" selected>2 lines</option><option value="4">4 lines</option></select>
+    </label>
+    <button class="primary big" id="make">✨ Make my worksheet</button>
+    <button id="sample">See a sample</button>
+  </div>
+  <div class="card">
+    <h2 class="no-print">Step 2 — Print</h2>
+    <div id="out" class="paper"><p style="text-align:center;color:#5b6675">Your worksheet will appear here.</p></div>
+    <button class="primary big no-print" id="printSheet">🖨️ Print worksheet for students</button>
+    <button class="big no-print" id="printKey">🔑 Print answer key (teacher only)</button>
+  </div>
+</main>
+<footer>Free and open source · <a href="index.html">Teacher Tools</a></footer>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+let items=[],view="sheet";
+function parse(){
+  items=[];let cur=null;
+  for(const raw of $("#questions").value.split("\n")){
+    const line=raw.trim();if(!line)continue;
+    let m;
+    if(m=line.match(/^\d+\s*[).]\s*(.+)$/)){cur={q:m[1],a:""};items.push(cur);}
+    else if((m=line.match(/^ans(?:wer)?\s*[:\-]\s*(.+)$/i))&&cur){cur.a=m[1];}
+    else if(cur){cur.q+=" "+line;}
+  }
+}
+function render(){
+  parse();
+  const lines=Number($("#lines").value);
+  let h=`<h1>${esc($("#school").value)}</h1><h2>${esc($("#title").value||"Worksheet")}</h2>`;
+  if(view==="key")h+=`<p style="text-align:center"><b>ANSWER KEY — FOR TEACHER ONLY</b></p>`;
+  h+=`<div class="meta"><span><b>Name:</b> __________________</span><span><b>Class:</b> ${esc($("#className").value)}</span><span><b>Subject:</b> ${esc($("#subject").value)}</span><span><b>Date:</b> __________</span></div>`;
+  h+="<ol>"+items.map(it=>`<li>${esc(it.q)}${view==="key"&&it.a?`<br><b>Ans:</b> ${esc(it.a)}`:""}${view==="sheet"&&lines?`<div class="answer-lines">${"<div></div>".repeat(lines)}</div>`:""}</li>`).join("")+"</ol>";
+  $("#out").innerHTML=items.length?h:`<p style="text-align:center;color:#5b6675">Paste numbered questions in Step 1.</p>`;
+}
+$("#make").addEventListener("click",()=>{view="sheet";render();$("#out").scrollIntoView({behavior:"smooth"});});
+$("#printSheet").addEventListener("click",()=>{view="sheet";render();window.print();});
+$("#printKey").addEventListener("click",()=>{view="key";render();window.print();});
+$("#sample").addEventListener("click",()=>{
+  $("#school").value="Emerald International School";$("#className").value="V";$("#subject").value="English";
+  $("#title").value="Gilli Danda — Practice Worksheet";
+  $("#questions").value="1. What is Gilli Danda?\nAns: A traditional Indian game played with two sticks\n2. Fill in the blank: The short stick is called _____.\nAns: Gilli\n3. Write two rules of the game.\nAns: Hit the gilli with the danda; catch it before it falls (any two)";
+  view="sheet";render();
+});
+["school","className","subject","title","questions","lines"].forEach(id=>$("#"+id).addEventListener("input",render));
+</script>
+</body>
+</html>

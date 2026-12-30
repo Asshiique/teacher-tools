@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notice Maker — Teacher Tools</title>
+<meta name="theme-color" content="#1d6f5c"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>📢 Notice Maker</h1><p><a href="index.html">← All Teacher Tools</a></p></header>
+<main>
+  <div class="card no-print">
+    <h2>Step 1 — Write your notice</h2>
+    <div class="row">
+      <label>School <input id="school" placeholder="School name"></label>
+      <label>Date <input id="date" type="date"></label>
+    </div>
+    <label>Heading <input id="title" placeholder="Example: Holiday Notice"></label>
+    <label>Notice matter
+      <textarea id="body" rows="7" placeholder="Dear Parents,&#10;&#10;School will remain closed tomorrow..."></textarea>
+    </label>
+    <label>From <input id="from" placeholder="Example: Principal"></label>
+    <button class="primary big" id="make">✨ Make my notice</button>
+    <button id="sample">See a sample</button>
+  </div>
+  <div id="out" class="notice"></div>
+  <button class="primary big no-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+  <button class="big no-print" id="share">↗ Share on WhatsApp</button>
+</main>
+<footer>Free and open source · <a href="index.html">Teacher Tools</a></footer>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+function render(){
+  const date=$("#date").value?new Date($("#date").value+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}):"";
+  $("#out").innerHTML=`
+    <h2 style="text-transform:uppercase">${esc($("#school").value)}</h2>
+    <h1>${esc($("#title").value||"Notice")}</h1>
+    <p style="text-align:right">Date: ${esc(date)}</p>
+    <div class="body">${esc($("#body").value)}</div>
+    <p style="text-align:right;margin-top:2rem">___________________<br><b>${esc($("#from").value)}</b></p>`;
+}
+$("#make").addEventListener("click",()=>{render();$("#out").scrollIntoView({behavior:"smooth"});});
+$("#sample").addEventListener("click",()=>{
+  $("#school").value="Emerald International School";$("#title").value="Holiday Notice";
+  $("#body").value="Dear Parents,\n\nSchool will remain closed tomorrow due to heavy rain, as per the District Collector's order.\n\nClasses will resume on the next working day. Stay safe.";
+  $("#from").value="Principal";render();
+});
+$("#share").addEventListener("click",async()=>{
+  const text=`${$("#school").value}\n${$("#title").value}\n\n${$("#body").value}\n\n— ${$("#from").value}`;
+  try{if(navigator.share)await navigator.share({title:$("#title").value,text});
+  else{await navigator.clipboard.writeText(text);alert("Notice copied. Paste it in WhatsApp.");}}catch(e){}
+});
+["school","date","title","body","from"].forEach(id=>$("#"+id).addEventListener("input",render));
+render();
+</script>
+</body>
+</html>

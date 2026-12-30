@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson Plan Maker — Teacher Tools</title>
+<meta name="theme-color" content="#1d6f5c"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>📚 Lesson Plan Maker</h1><p><a href="index.html">← All Teacher Tools</a></p></header>
+<main>
+  <div class="card no-print">
+    <h2>Step 1 — Fill the form</h2>
+    <div class="row">
+      <label>School <input id="school" placeholder="School name"></label>
+      <label>Teacher <input id="teacher" placeholder="Your name"></label>
+    </div>
+    <div class="row">
+      <label>Class <input id="className" placeholder="Example: VII"></label>
+      <label>Subject <input id="subject" placeholder="Example: English"></label>
+      <label>Date <input id="date" type="date"></label>
+      <label>Period <input id="period" placeholder="Example: 3"></label>
+    </div>
+    <label>Chapter / Topic <input id="topic" placeholder="Example: The Tunnel"></label>
+    <label>Learning objectives (what students will learn)
+      <textarea id="objectives" rows="3" placeholder="Students will be able to..."></textarea></label>
+    <label>Teaching aids <input id="aids" placeholder="Example: Textbook, blackboard, chart"></label>
+    <label>Introduction (how you will start)
+      <textarea id="intro" rows="2"></textarea></label>
+    <label>Main teaching steps
+      <textarea id="steps" rows="5" placeholder="1. Read the lesson aloud&#10;2. Explain difficult words&#10;3. Ask questions"></textarea></label>
+    <label>Activity for students
+      <textarea id="activity" rows="2"></textarea></label>
+    <label>Assessment (how you will check learning)
+      <textarea id="assessment" rows="2" placeholder="Oral questions, worksheet, exit ticket..."></textarea></label>
+    <label>Homework <input id="homework" placeholder="Example: Write answers to questions 1–3"></label>
+    <button class="primary big" id="make">✨ Make my lesson plan</button>
+    <button id="sample">See a sample</button>
+  </div>
+  <div id="out" class="paper"></div>
+  <button class="primary big no-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+</main>
+<footer>Free and open source · <a href="index.html">Teacher Tools</a></footer>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll("\n","<br>");
+function render(){
+  const date=$("#date").value?new Date($("#date").value+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}):"";
+  const row=(k,v)=>v?`<tr><th style="text-align:left;width:32%">${k}</th><td style="text-align:left">${esc(v)}</td></tr>`:"";
+  $("#out").innerHTML=`
+    <h1>${esc($("#school").value)}</h1><h2>Lesson Plan</h2>
+    <div class="meta"><span><b>Teacher:</b> ${esc($("#teacher").value)}</span><span><b>Class:</b> ${esc($("#className").value)}</span>
+    <span><b>Subject:</b> ${esc($("#subject").value)}</span><span><b>Date:</b> ${esc(date)}</span><span><b>Period:</b> ${esc($("#period").value)}</span></div>
+    <table>
+      ${row("Chapter / Topic",$("#topic").value)}
+      ${row("Learning Objectives",$("#objectives").value)}
+      ${row("Teaching Aids",$("#aids").value)}
+      ${row("Introduction",$("#intro").value)}
+      ${row("Teaching Steps",$("#steps").value)}
+      ${row("Student Activity",$("#activity").value)}
+      ${row("Assessment",$("#assessment").value)}
+      ${row("Homework",$("#homework").value)}
+    </table>
+    <p style="text-align:right;margin-top:2.4rem">Teacher's Signature: ___________________</p>`;
+}
+$("#make").addEventListener("click",()=>{render();$("#out").scrollIntoView({behavior:"smooth"});});
+$("#sample").addEventListener("click",()=>{
+  $("#school").value="Emerald International School";$("#teacher").value="Muhammed Ashique";
+  $("#className").value="VII";$("#subject").value="English";$("#period").value="3";
+  $("#topic").value="The Tunnel";
+  $("#objectives").value="Students will understand the story, learn new words, and answer comprehension questions.";
+  $("#aids").value="NCERT textbook (Poorvi), blackboard";
+  $("#intro").value="Ask: Have you ever travelled through a tunnel? What did you see?";
+  $("#steps").value="1. Read the story aloud with expression\n2. Explain difficult words: inspect, leopard, tunnel\n3. Discuss how Suraj and Sunder Singh saved the leopard";
+  $("#activity").value="Pair discussion: What would you do if you saw an animal on a railway track?";
+  $("#assessment").value="Oral questions from the chapter; 5-question exit ticket.";
+  $("#homework").value="Write answers to questions 1–3 in your notebook.";
+  render();
+});
+["school","teacher","className","subject","date","period","topic","objectives","aids","intro","steps","activity","assessment","homework"]
+ .forEach(id=>$("#"+id).addEventListener("input",render));
+render();
+</script>
+</body>
+</html>

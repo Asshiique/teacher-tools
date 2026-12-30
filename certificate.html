@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificate Maker — Teacher Tools</title>
+<meta name="theme-color" content="#1d6f5c"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>🏆 Certificate Maker</h1><p><a href="index.html">← All Teacher Tools</a></p></header>
+<main>
+  <div class="card no-print">
+    <h2>Step 1 — Fill details</h2>
+    <div class="row">
+      <label>School <input id="school" placeholder="School name"></label>
+      <label>Certificate title <input id="title" value="Certificate of Achievement"></label>
+    </div>
+    <label>For what? <input id="reason" placeholder="Example: First Prize in English Essay Writing Competition"></label>
+    <div class="row">
+      <label>Date <input id="date" type="date"></label>
+      <label>Principal / Head name <input id="sign" placeholder="Name for signature"></label>
+    </div>
+    <label>Student names (one in each line — one certificate for each)
+      <textarea id="names" rows="5" placeholder="Amina K — Class VII&#10;Rahul P — Class VII"></textarea>
+    </label>
+    <button class="primary big" id="make">✨ Make certificates</button>
+    <button id="sample">See a sample</button>
+  </div>
+  <div id="out"></div>
+  <button class="primary big no-print" onclick="window.print()">🖨️ Print all certificates / Save as PDF</button>
+</main>
+<footer>Free and open source · <a href="index.html">Teacher Tools</a></footer>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+function render(){
+  const names=$("#names").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const date=$("#date").value?new Date($("#date").value+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}):"";
+  $("#out").innerHTML=names.map(name=>`
+  <div class="cert">
+    <div style="font-size:2.4rem">🏆</div>
+    <h2 style="text-transform:uppercase;letter-spacing:1px">${esc($("#school").value)}</h2>
+    <h1>${esc($("#title").value)}</h1>
+    <p>This certificate is proudly presented to</p>
+    <div class="name">${esc(name)}</div>
+    <p>for <b>${esc($("#reason").value)}</b></p>
+    <p>We appreciate your hard work and wish you continued success.</p>
+    <div style="display:flex;justify-content:space-between;margin-top:2.4rem;flex-wrap:wrap;gap:1rem">
+      <span>Date: ${esc(date)}</span>
+      <span>___________________<br>${esc($("#sign").value)}<br>Principal</span>
+    </div>
+  </div>`).join("")||`<div class="card"><p class="hint">Type student names in Step 1.</p></div>`;
+}
+$("#make").addEventListener("click",()=>{render();$("#out").scrollIntoView({behavior:"smooth"});});
+$("#sample").addEventListener("click",()=>{
+  $("#school").value="Emerald International School";
+  $("#reason").value="First Prize in English Essay Writing Competition";
+  $("#sign").value="Principal";$("#names").value="Amina K — Class VII\nRahul P — Class VII";
+  render();
+});
+["school","title","reason","date","sign","names"].forEach(id=>$("#"+id).addEventListener("input",render));
+render();
+</script>
+</body>
+</html>
