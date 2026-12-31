@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HTML Live Demo</title>
+<style>body{font-family:system-ui;margin:0;padding:12px;background:#f6f6f6}textarea{width:100%;height:190px;font-family:monospace;font-size:16px;box-sizing:border-box;padding:10px;border:2px solid #333;border-radius:8px}iframe{width:100%;height:280px;background:#fff;border:2px solid #16a34a;border-radius:8px;box-sizing:border-box}button{padding:10px 14px;margin:6px 4px 6px 0;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:15px}.label{font-weight:700;margin:12px 0 4px}</style></head>
+<body><h2>HTML Live Demo</h2><p>Type code below. Preview changes instantly — good for class demonstration on mobile.</p>
+<button onclick="ex(0)">List</button><button onclick="ex(1)">Table</button><button onclick="ex(2)">Heading + colour</button>
+<div class="label">Code</div><textarea id="c" oninput="run()"></textarea>
+<div class="label">Preview</div><iframe id="p"></iframe>
+<script>
+const examples=[
+"<h2>My Favourite Fruits</h2>\n<ol type=\"A\">\n  <li>Apple</li>\n  <li>Mango</li>\n  <li>Banana</li>\n</ol>\n<ul type=\"disc\">\n  <li>Red</li>\n  <li>Green</li>\n</ul>",
+"<h2>Marks Table</h2>\n<table border=\"1\" cellpadding=\"8\">\n<tr><th>Name</th><th>Marks</th></tr>\n<tr><td>Ali</td><td>90</td></tr>\n<tr><td>Sara</td><td>95</td></tr>\n</table>",
+"<h1 style=\"color:blue\">Hello Class 7</h1>\n<p style=\"color:red\">This is HTML.</p>\n<p><b>Bold</b> and <i>italic</i></p>"];
+function ex(i){document.getElementById('c').value=examples[i];run()}
+function run(){document.getElementById('p').srcdoc=document.getElementById('c').value}
+ex(0);
+</script></body></html>
