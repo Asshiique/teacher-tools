@@ -3,6 +3,7 @@
 <body><h2>HTML Live Demo</h2><p>Type code below. Preview changes instantly — good for class demonstration on mobile.</p>
 <button onclick="ex(0)">List</button><button onclick="ex(1)">Table</button><button onclick="ex(2)">Heading + colour</button>
 <div class="label">Code</div><textarea id="c" oninput="run()"></textarea>
+<button onclick="share()" style="background:#16a34a">📲 Share my code to teacher (WhatsApp)</button>
 <div class="label">Preview</div><iframe id="p"></iframe>
 <script>
 const examples=[
@@ -11,5 +12,6 @@ const examples=[
 "<h1 style=\"color:blue\">Hello Class 7</h1>\n<p style=\"color:red\">This is HTML.</p>\n<p><b>Bold</b> and <i>italic</i></p>"];
 function ex(i){document.getElementById('c').value=examples[i];run()}
 function run(){document.getElementById('p').srcdoc=document.getElementById('c').value}
+function share(){const code=document.getElementById('c').value;const name=prompt('Your name and class? Example: Ali, Class 7');const msg='HTML code from '+(name||'student')+':\n\n'+code;window.open('https://wa.me/917902448123?text='+encodeURIComponent(msg),'_blank')}
 ex(1);
 </script></body></html>
