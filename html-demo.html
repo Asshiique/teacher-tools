@@ -7,7 +7,7 @@
 <script>
 const examples=[
 "<h2>My Favourite Fruits</h2>\n<ol type=\"A\">\n  <li>Apple</li>\n  <li>Mango</li>\n  <li>Banana</li>\n</ol>\n<ul type=\"disc\">\n  <li>Red</li>\n  <li>Green</li>\n</ul>",
-"<h2>Marks Table</h2>\n<table border=\"1\" cellpadding=\"8\">\n<tr><th>Name</th><th>Marks</th></tr>\n<tr><td>Ali</td><td>90</td></tr>\n<tr><td>Sara</td><td>95</td></tr>\n</table>",
+"<HTML>\n<HEAD> <TITLE> Table 1 </TITLE> </HEAD>\n<BODY>\n<TABLE BGCOLOR=yellow BORDER=2 CELLPADDING=5 CELLSPACING=1 WIDTH=50% ALIGN=center>\n<TR> <TH> Name </TH> <TH> Roll No. </TH> </TR>\n<TR VALIGN=bottom> <TD> Nita </TD> <TD ALIGN = left BGCOLOR =red> 23 </TD> </TR>\n<TR VALIGN=top> <TD> Vihan </TD> <TD ALIGN = left BGCOLOR = blue> 44 </TD> </TR>\n</TABLE>\n</BODY>\n</HTML>",
 "<h1 style=\"color:blue\">Hello Class 7</h1>\n<p style=\"color:red\">This is HTML.</p>\n<p><b>Bold</b> and <i>italic</i></p>"];
 function ex(i){document.getElementById('c').value=examples[i];run()}
 function run(){document.getElementById('p').srcdoc=document.getElementById('c').value}
